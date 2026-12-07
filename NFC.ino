@@ -38,9 +38,7 @@ LiquidCrystal_I2C lcd(0x27, 20, 4);
 
 // Nustatomas numatytasis MIFARE Classic Key A raktas.
 // Jį sudaro šeši baitai, kurių kiekvienas yra 0xFF.
-uint8_t keyA[6] = {
-  0xFF, 0xFF, 0xFF,
-  0xFF, 0xFF, 0xFF
+uint8_t keyA[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
 
 // Nurodomi atminties blokai, kuriuose saugomi
@@ -51,19 +49,12 @@ uint8_t keyA[6] = {
 // BABILIUS - 16 baitų ASCII duomenys.
 // Pirmuose aštuoniuose baituose saugomos pavardės raidės,
 // o likę baitai užpildomi nuliais.
-const uint8_t codeBabilius[16] = {
-  'B', 'A', 'B', 'I', 'L', 'I', 'U', 'S',
-  0, 0, 0, 0, 0, 0, 0, 0
-};
+const uint8_t codeBabilius[16] = {'B', 'A', 'B', 'I', 'L', 'I', 'U', 'S',0, 0, 0, 0, 0, 0, 0, 0};
 
 // VENCKEVICIUS - 16 baitų ASCII duomenys.
 // Pirmuose dvylikoje baitų saugomos pavardės raidės,
 // o likę baitai užpildomi nuliais.
-const uint8_t codeVenckevicius[16] = {
-  'V', 'E', 'N', 'C', 'K', 'E',
-  'V', 'I', 'C', 'I', 'U', 'S',
-  0, 0, 0, 0
-};
+const uint8_t codeVenckevicius[16] = {'V', 'E', 'N', 'C', 'K', 'E','V', 'I', 'C', 'I', 'U', 'S',0, 0, 0, 0};
 
 // =====================================
 // PRIEIGOS ATMETIMAS
@@ -88,7 +79,7 @@ void accessDenied() {
   lcd.print("AUTENTIFIKACIJA");
 
   lcd.setCursor(0, 1);
-  lcd.print("NESPEKO!");
+  lcd.print("KLAIDA!");
 
   lcd.setCursor(0, 2);
   lcd.print("Prieiga nesuteikta");
@@ -317,7 +308,7 @@ void authenticateCard(
     Serial.println("BABILIUS: TEISINGAS");
     Serial.println("VENCKEVICIUS: TEISINGAS");
 
-    Serial.println("AUTENTIFIKACIJA SEKME!");
+    Serial.println("AUTENTIFIKACIJA SEKMINGA");
 
     // Iškviečiama sėkmingos autentifikacijos funkcija
     accessGranted("BABILIUS + VENCKEVICIUS");
@@ -327,7 +318,7 @@ void authenticateCard(
 
     // Jeigu bent vienas kodas neteisingas,
     // autentifikacija laikoma nesėkminga
-    Serial.println("AUTENTIFIKACIJA NEPAVYKO!");
+    Serial.println("AUTENTIFIKACIJA NEPAVYKO");
 
     // Parodomi abiejų kodų tikrinimo rezultatai
     Serial.print("BABILIUS: ");
@@ -385,7 +376,7 @@ void waitForCardRemoval() {
   lcd.clear();
 
   lcd.setCursor(0, 0);
-  lcd.print("NFC SISTEMA VEIKIA");
+  lcd.print("NFC VEIKIA");
 
   lcd.setCursor(0, 1);
   lcd.print("Pridekite kortele");
@@ -459,7 +450,7 @@ void setup() {
 
   // Pranešama, kad NFC skaitytuvas sėkmingai paleistas
   Serial.println("PN532 sekmingai paleistas!");
-  Serial.println("Autentifikacijos sistema paruosta.");
+  Serial.println("Autentifikacijos sistema paruosta");
 
   // Parodomas sistemos pasirengimo naudoti pranešimas
   lcd.clear();
