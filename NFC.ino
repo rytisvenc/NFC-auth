@@ -1,5 +1,4 @@
-// Bibliotekos, reikalingos NFC skaitytuvui, servo varikliui,
-// LCD ekranui ir komunikacijai su prijungtais įrenginiais
+// Bibliotekos
 #include <SPI.h>
 #include <Adafruit_PN532.h>
 #include <Servo.h>
@@ -7,13 +6,13 @@
 #include <LiquidCrystal_I2C.h>
 
 // =====================================
-// PINŲ KONFIGŪRACIJA
+// PIN KONFIGŪRACIJA
 // =====================================
 
-// PN532 NFC skaitytuvo pasirinkimo kontaktas (SS)
+// PN532 pin (SS)
 #define PN532_SS 53
 
-// Prie įrenginio prijungtų komponentų kontaktai
+// Komponentų pin
 #define BUZZER 8
 #define SERVO_PIN 9
 #define RED_LED 6
@@ -23,13 +22,13 @@
 // OBJEKTAI
 // =====================================
 
-// Sukuriamas NFC skaitytuvo objektas
+// NFC skaitytuvo objektas
 Adafruit_PN532 nfc(PN532_SS);
 
-// Sukuriamas servo variklio objektas
+// Servo variklio objektas
 Servo myServo;
 
-// Sukuriamas 20x4 LCD ekrano objektas su I2C adresu 0x27
+// 20x4 LCD ekrano objektas su I2C adresu 0x27
 LiquidCrystal_I2C lcd(0x27, 20, 4);
 
 // =====================================
@@ -37,31 +36,25 @@ LiquidCrystal_I2C lcd(0x27, 20, 4);
 // =====================================
 
 // Nustatomas numatytasis MIFARE Classic Key A raktas.
-// Jį sudaro šeši baitai, kurių kiekvienas yra 0xFF.
 uint8_t keyA[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
 
-// Nurodomi atminties blokai, kuriuose saugomi
-// autentifikacijai reikalingi duomenys.
+// Nurodomi atminties blokai, kuriuose saugoma autentifikacijai reikalingi duomenys.
 #define BLOCK_BABILIUS 16
 #define BLOCK_VENCKEVICIUS 42
 
 // BABILIUS - 16 baitų ASCII duomenys.
-// Pirmuose aštuoniuose baituose saugomos pavardės raidės,
-// o likę baitai užpildomi nuliais.
 const uint8_t codeBabilius[16] = {'B', 'A', 'B', 'I', 'L', 'I', 'U', 'S',0, 0, 0, 0, 0, 0, 0, 0};
 
 // VENCKEVICIUS - 16 baitų ASCII duomenys.
-// Pirmuose dvylikoje baitų saugomos pavardės raidės,
-// o likę baitai užpildomi nuliais.
+// Pirmuose dvylikoje baitų saugomos pavardės raidės,o likę baitai užpildomi nuliais.
 const uint8_t codeVenckevicius[16] = {'V', 'E', 'N', 'C', 'K', 'E','V', 'I', 'C', 'I', 'U', 'S',0, 0, 0, 0};
 
 // =====================================
 // PRIEIGOS ATMETIMAS
 // =====================================
 
-// Funkcija iškviečiama, kai autentifikacija nepavyksta
-// ir naudotojui nesuteikiama prieiga.
+// Funkcija iškviečiama, kai autentifikacija nepavyksta ir naudotojui nesuteikiama prieiga.
 void accessDenied() {
 
   // Išjungiamas žalias LED ir įjungiamas raudonas
@@ -79,15 +72,14 @@ void accessDenied() {
   lcd.print("AUTENTIFIKACIJA");
 
   lcd.setCursor(0, 1);
-  lcd.print("KLAIDA!");
+  lcd.print("KLAIDA");
 
   lcd.setCursor(0, 2);
   lcd.print("Prieiga nesuteikta");
 
-  // Serijiniame monitoriuje pateikiama informacija
-  // apie nepavykusią autentifikaciją
-  Serial.println("AUTENTIFIKACIJA NEPAVYKO!");
-  Serial.println("PRIEIGA NESUTEIKTA!");
+  // Serijiniame monitoriuje pateikiama informacija apie nepavykusią autentifikaciją
+  Serial.println("AUTENTIFIKACIJA NEPAVYKO");
+  Serial.println("PRIEIGA NESUTEIKTA");
 
   // Pranešimas ekrane rodomas 2,5 sekundės
   delay(2500);
@@ -97,13 +89,12 @@ void accessDenied() {
 // SĖKMINGA AUTENTIFIKACIJA
 // =====================================
 
-// Funkcija iškviečiama, kai abu autentifikacijos kodai
-// patikrinami sėkmingai. Parametras nurodo naudotus kodus.
+// Funkcija iškviečiama, kai abu autentifikacijos kodai patikrinami sėkmingai. Parametras nurodo naudotus kodus.
 void accessGranted(const char *accessCode) {
 
   // Serijiniame monitoriuje pranešama apie sėkmingą autentifikaciją
   Serial.println();
-  Serial.println("AUTENTIFIKACIJA SEKMINGA!");
+  Serial.println("AUTENTIFIKACIJA SEKMINGA");
 
   // Parodomi autentifikacijai naudoti kodai
   Serial.print("Naudoti kodai: ");
@@ -130,7 +121,7 @@ void accessGranted(const char *accessCode) {
   lcd.setCursor(0, 3);
   lcd.print("VENCKEVICIUS");
 
-  Serial.println("Servo ir buzzer aktyvuojami!");
+  Serial.println("Servo ir buzzer aktyvuojami");
 
   // Servo variklis pasukamas į 180 laipsnių padėtį
   myServo.write(180);
@@ -149,8 +140,8 @@ void accessGranted(const char *accessCode) {
   // Servo variklis grąžinamas į pradinę 0 laipsnių padėtį
   myServo.write(0);
 
-  Serial.println("Buzzer isjungtas.");
-  Serial.println("Servo grazintas i pradine padeti.");
+  Serial.println("Buzzer isjungtas");
+  Serial.println("Servo grazintas i pradine padeti");
 
   // Trumpa pauzė prieš grąžinant pradinį ekraną
   delay(1000);
@@ -174,8 +165,7 @@ void accessGranted(const char *accessCode) {
 // BLOKO AUTENTIFIKACIJA IR TIKRINIMAS
 // =====================================
 
-// Funkcija autentifikuoja pasirinktą MIFARE Classic bloką,
-// nuskaito jo duomenis ir palygina juos su nurodytu kodu.
+// Funkcija autentifikuoja pasirinktą bloką, nuskaito jo duomenis ir palygina juos su nurodytu kodu.
 //
 // uid - kortelės unikalus identifikatorius
 // uidLength - identifikatoriaus ilgis
@@ -193,8 +183,7 @@ bool checkAccessCode(
   // Sukuriamas 16 baitų masyvas nuskaitytiems duomenims saugoti
   uint8_t data[16];
 
-  // Bandoma autentifikuoti pasirinktą kortelės bloką
-  // naudojant MIFARE Classic Key A raktą
+  // Bandoma autentifikuoti pasirinktą kortelės bloką naudojant MIFARE Classic Key A raktą
   bool authenticated = nfc.mifareclassic_AuthenticateBlock(
     uid,
     uidLength,
@@ -208,7 +197,7 @@ bool checkAccessCode(
 
     Serial.print("Bloko ");
     Serial.print(blockNumber);
-    Serial.println(" autentifikacija nepavyko!");
+    Serial.println(" autentifikacija nepavyko");
 
     return false;
   }
@@ -272,7 +261,7 @@ void authenticateCard(
   lcd.setCursor(0, 1);
   lcd.print("BABILIUS");
 
-  Serial.println("Tikrinamas 16 blokas...");
+  Serial.println("Tikrinamas 16 blokas");
 
   // Tikrinamas 16 atminties blokas
   babiliusOK = checkAccessCode(
@@ -291,7 +280,7 @@ void authenticateCard(
   lcd.setCursor(0, 1);
   lcd.print("VENCKEVICIUS");
 
-  Serial.println("Tikrinamas 42 blokas...");
+  Serial.println("Tikrinamas 42 blokas");
 
   // Tikrinamas 42 atminties blokas
   venckeviciusOK = checkAccessCode(
@@ -336,11 +325,10 @@ void authenticateCard(
 // KORTELĖS PAŠALINIMO LAUKIMAS
 // =====================================
 
-// Funkcija laukia, kol naudotojas pašalins NFC kortelę
-// iš skaitytuvo veikimo zonos.
+// Funkcija laukia, kol naudotojas pašalins NFC kortelę iš skaitytuvo veikimo zonos.
 void waitForCardRemoval() {
 
-  Serial.println("Patraukite kortele!");
+  Serial.println("Patraukite kortele");
 
   // Ciklas kartojamas tol, kol kortelė vis dar aptinkama
   while (true) {
@@ -369,8 +357,8 @@ void waitForCardRemoval() {
     delay(100);
   }
 
-  Serial.println("Kortele pasalinta.");
-  Serial.println("Galima naudoti kita kortele!");
+  Serial.println("Kortele pasalinta");
+  Serial.println("Galima naudoti kita kortele");
 
   // LCD ekrane vėl parodomas sistemos laukimo pranešimas
   lcd.clear();
@@ -386,8 +374,7 @@ void waitForCardRemoval() {
 // SETUP
 // =====================================
 
-// setup() funkcija vykdoma vieną kartą,
-// kai Arduino plokštė įjungiama arba perkraunama.
+// setup() funkcija vykdoma vieną kartą, kai Arduino plokštė įjungiama arba perkraunama.
 void setup() {
 
   // Pradedama serijinė komunikacija su kompiuteriu
@@ -422,7 +409,7 @@ void setup() {
   lcd.print("NFC SISTEMA");
 
   lcd.setCursor(0, 1);
-  lcd.print("Paleidziama...");
+  lcd.print("Paleidziama");
 
   // Paleidžiamas PN532 NFC skaitytuvas
   nfc.begin();
@@ -434,10 +421,10 @@ void setup() {
   if (!versiondata) {
 
     // Jeigu skaitytuvas nerastas, pateikiamas klaidos pranešimas
-    Serial.println("PN532 NERASTAS!");
+    Serial.println("PN532 NERASTAS");
 
     lcd.clear();
-    lcd.print("PN532 NERASTAS!");
+    lcd.print("PN532 NERASTAS");
 
     // Programa sustabdoma, nes be NFC skaitytuvo sistema neveiks
     while (1) {
@@ -449,7 +436,7 @@ void setup() {
   nfc.SAMConfig();
 
   // Pranešama, kad NFC skaitytuvas sėkmingai paleistas
-  Serial.println("PN532 sekmingai paleistas!");
+  Serial.println("PN532 sekmingai paleistas");
   Serial.println("Autentifikacijos sistema paruosta");
 
   // Parodomas sistemos pasirengimo naudoti pranešimas
@@ -466,8 +453,7 @@ void setup() {
 // LOOP
 // =====================================
 
-// loop() funkcija nuolat kartojama,
-// kol Arduino plokštė yra įjungta.
+// loop() funkcija nuolat kartojama, kol Arduino plokštė yra įjungta.
 void loop() {
 
   // Kintamasis saugo NFC kortelės aptikimo rezultatą
@@ -480,8 +466,7 @@ void loop() {
   uint8_t uidLength;
 
   // Laukiama, kol NFC skaitytuvas aptiks kortelę.
-  // Nurodomas MIFARE ISO14443A kortelės tipas
-  // ir 500 milisekundžių laukimo laikas.
+  // Nurodomas MIFARE ISO14443A kortelės tipas ir 500 milisekundžių laukimo laikas.
   success = nfc.readPassiveTargetID(
     PN532_MIFARE_ISO14443A,
     uid,
@@ -493,14 +478,13 @@ void loop() {
   if (success) {
 
     Serial.println();
-    Serial.println("KORTELE APTIKTA!");
+    Serial.println("KORTELE APTIKTA");
 
     // Iškviečiama funkcija, kuri patikrina abu kortelės kodus
     authenticateCard(uid, uidLength);
 
     // Po autentifikacijos laukiama, kol kortelė bus pašalinta
-    // Tai neleidžia pakartotinai atlikti autentifikacijos
-    // laikant tą pačią kortelę prie skaitytuvo
+    // Tai neleidžia pakartotinai atlikti autentifikacijos laikant tą pačią kortelę prie skaitytuvo
     waitForCardRemoval();
   }
 }
