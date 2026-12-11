@@ -7,10 +7,10 @@ Arduino pagrindu sukurta NFC kortelių autentifikacijos ir prieigos kontrolės s
 - Arduino Mega 2560
 - PN532 NFC skaitytuvas
 - MIFARE Classic kortelė
-- Servo variklis
+- SG90 servo variklis
 - LCD 20x4 I2C ekranas
 - Raudonas ir žalias LED
-- Garsinis signalizatorius (Buzzer)
+- Buzzer
 
 ## Naudojamos bibliotekos
 - SPI.h
